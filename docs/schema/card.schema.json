@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Card",
+  "description": "重开大学卡片。填写示例见 examples 字段；content/cards.json 为卡片数组。",
+  "type": "object",
+  "required": ["id", "who", "emoji", "text", "L", "R"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "全局唯一，如 s101 / u01 / c_club" },
+    "sem": { "type": "integer", "minimum": 0, "maximum": 8, "description": "所属学期池 1-8；0=通用卡任意学期可抽；chain 卡可省略" },
+    "chain": { "type": "boolean", "description": "true=连锁卡，不进随机池，仅由其他卡的 next 触发" },
+    "who": { "type": "string", "maxLength": 12, "description": "卡面角色名，如 高数老师" },
+    "emoji": { "type": "string", "description": "卡面角色头像 emoji" },
+    "text": { "type": "string", "minLength": 10, "maxLength": 80, "description": "情境文案，手机卡面 3 行内读完" },
+    "L": { "$ref": "#/definitions/choice" },
+    "R": { "$ref": "#/definitions/choice" }
+  },
+  "definitions": {
+    "choice": {
+      "type": "object",
+      "required": ["t", "fx"],
+      "properties": {
+        "t": { "type": "string", "minLength": 2, "maxLength": 10, "description": "选项文案，按钮上显示" },
+        "fx": {
+          "type": "object",
+          "description": "属性增减，正负整数，建议 ±2..15；只写受影响的属性",
+          "properties": {
+            "gpa": { "type": "integer", "minimum": -20, "maximum": 20 },
+            "hair": { "type": "integer", "minimum": -20, "maximum": 20 },
+            "money": { "type": "integer", "minimum": -20, "maximum": 20 },
+            "mind": { "type": "integer", "minimum": -20, "maximum": 20 }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "flag": { "type": "string", "enum": ["club"], "description": "计一次社团履历（社团之星结局用）" },
+        "next": { "type": "string", "description": "选择后下一张插入的连锁卡 id" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "id": "s103", "sem": 1, "who": "高数老师", "emoji": "🧮",
+      "text": "早八高数，极限的定义像天书。被窝和第一排，只能选一个。",
+      "L": { "t": "继续睡", "fx": { "gpa": -8, "mind": 5, "hair": 3 } },
+      "R": { "t": "爬去第一排", "fx": { "gpa": 8, "mind": -5, "hair": -3 } }
+    },
+    {
+      "id": "s102", "sem": 1, "who": "街舞社学长", "emoji": "🕺",
+      "text": "百团大战，街舞社学长一个托马斯回旋停在你面前：\"同学，入社吗？\"",
+      "L": { "t": "路过看看", "fx": { "mind": 3 } },
+      "R": { "t": "报名街舞社", "fx": { "money": -8, "mind": 8, "hair": -2 }, "flag": "club", "next": "c_club" }
+    }
+  ]
+}

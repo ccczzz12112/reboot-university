@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ending",
+  "description": "重开大学结局。content/endings.json 为结局数组；判定逻辑在 engine/endings.js（A），B 只改文案与数值门槛需与 A 对齐。",
+  "type": "object",
+  "required": ["id", "type", "rarity", "emoji", "name", "flavor", "desc", "hint"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^e_[a-z0-9_]+$" },
+    "type": { "type": "string", "enum": ["fail", "grad"], "description": "fail=属性归零提前结局；grad=撑过8学期结算" },
+    "stat": { "type": "string", "enum": ["gpa", "hair", "money", "mind"], "description": "仅 fail 结局：归零的属性" },
+    "rarity": { "type": "string", "enum": ["N", "R", "SR", "SSR"], "description": "图鉴稀有度，决定卡面光效" },
+    "hidden": { "type": "boolean", "description": "true=隐藏结局，图鉴未解锁时只显示 ??? 与 hint" },
+    "emoji": { "type": "string" },
+    "name": { "type": "string", "maxLength": 12, "description": "结局名" },
+    "flavor": { "type": "string", "maxLength": 60, "description": "结算页一句话点题" },
+    "desc": { "type": "string", "maxLength": 120, "description": "图鉴详情描述" },
+    "hint": { "type": "string", "maxLength": 40, "description": "图鉴未解锁时的达成提示" }
+  },
+  "examples": [
+    {
+      "id": "e_bald", "type": "fail", "stat": "hair", "rarity": "R", "emoji": "🪒",
+      "name": "地中海提前报到",
+      "flavor": "发量清零，理发师说：要不……办张头皮护理卡？",
+      "desc": "每一根头发都有名字，而你亲手送走了它们全部。",
+      "hint": "发量归零"
+    },
+    {
+      "id": "e_hexagon", "type": "grad", "rarity": "SSR", "hidden": true, "emoji": "🛡️",
+      "name": "六边形战士",
+      "flavor": "绩点、发量、钱包、心态全线飘红——传说级面板，真的存在。",
+      "desc": "别人在四选一里挣扎，你全都要。你就是招生简章上那个不存在的完美大学生。",
+      "hint": "隐藏结局：毕业时四项属性全部 ≥ 75"
+    }
+  ]
+}
