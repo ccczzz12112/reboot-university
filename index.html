@@ -7,6 +7,7 @@
 <title>重开大学 · Swipe 卡牌生存</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <link rel="stylesheet" href="app/base.css">
+<link rel="stylesheet" href="theme/theme.css">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -37,7 +38,7 @@
     <div class="stat-row" id="statRow"></div>
     <div class="semester-track" id="semTrack"></div>
 
-    <div class="card-stage" id="stage">
+    <div class="card-stage card-stack" id="stage">
       <div class="card back b2" aria-hidden="true"></div>
       <div class="card back b1" aria-hidden="true"></div>
       <div class="card" id="card">
@@ -45,6 +46,10 @@
         <div class="card-who"><span class="card-emoji" id="cardEmoji">🧮</span><span id="cardWho">高数老师</span></div>
         <p class="card-text" id="cardText"></p>
         <div class="preview-icons" id="previewIcons"></div>
+        <div class="card-foot" aria-hidden="true">
+          <span class="card-foot-emoji" id="cardFootEmoji">🧮</span>
+          <span class="card-foot-copy"><b id="cardPage">第 1 / 5 页</b>每一次选择都算数</span>
+        </div>
         <div class="stamp stamp-left" id="stampLeft"></div>
         <div class="stamp stamp-right" id="stampRight"></div>
       </div>
@@ -119,6 +124,7 @@
 <script src="app/audio.js"></script>
 <script src="app/particles.js"></script>
 <script src="app/gesture.js"></script>
+<script src="share/share-card.js"></script>
 <script src="app/main.js"></script>
 </body>
 </html>

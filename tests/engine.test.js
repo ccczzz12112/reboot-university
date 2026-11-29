@@ -58,7 +58,19 @@ test('毕业结局优先级', () => {
   assert.strictEqual(Endings.evaluateGraduation({ gpa: 75, hair: 30, money: 50, mind: 50 }, f), 'e_grinder');
   assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 50, money: 50, mind: 50 }, { club: 3 }), 'e_clubstar');
   assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 10, money: 50, mind: 50 }, f), 'e_edge');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 13, money: 50, mind: 50 }, f), 'e_normal');
   assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 50, money: 50, mind: 50 }, f), 'e_normal');
+});
+
+test('毕业阈值边界：恰好达标触发，差 1 点回到普通', () => {
+  const f = {};
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 70, hair: 70, money: 70, mind: 70 }, f), 'e_hexagon');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 82, hair: 50, money: 50, mind: 50 }, f), 'e_baoyan');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 50, money: 78, mind: 50 }, f), 'e_rich');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 45, hair: 50, money: 50, mind: 78 }, f), 'e_happy');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 70, hair: 35, money: 50, mind: 50 }, f), 'e_grinder');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 12, money: 50, mind: 50 }, f), 'e_edge');
+  assert.strictEqual(Endings.evaluateGraduation({ gpa: 50, hair: 13, money: 50, mind: 50 }, f), 'e_normal');
 });
 
 test('归零立即出结局，对局终止', () => {
@@ -125,10 +137,11 @@ test('对抗策略：专挑某属性最亏选项，四条归零结局均可达�
   }
 });
 
-test('数值平衡：随机策略 500 局，失败与毕业都可达，结局分布打印', () => {
+test('数值平衡：随机策略 5000 局，毕业率约 72%–82%，保研约 2.5%–9%', () => {
   const dist = {};
   let grad = 0;
-  for (let i = 0; i < 500; i++) {
+  const N = 5000;
+  for (let i = 0; i < N; i++) {
     const rng = mulberry32(1000 + i);
     const g = Game.create(content, { rng });
     let n = 0;
@@ -136,7 +149,17 @@ test('数值平衡：随机策略 500 局，失败与毕业都可达，结局分
     dist[g.state.ending] = (dist[g.state.ending] || 0) + 1;
     if (!['e_dropout', 'e_bald', 'e_broke', 'e_broken'].includes(g.state.ending)) grad++;
   }
-  console.log('结局分布(随机策略500局):', dist);
-  assert.ok(grad > 0, '随机策略应能毕业');
-  assert.ok(grad < 500, '随机策略应有失败局');
+  console.log('结局分布(随机策略5000局):', dist);
+  const gradRate = grad / N, baoyanRate = (dist.e_baoyan || 0) / N;
+  assert.ok(gradRate >= 0.72 && gradRate <= 0.82, `毕业率应在 72%–82%，实际 ${(gradRate * 100).toFixed(1)}%`);
+  assert.ok(baoyanRate >= 0.025 && baoyanRate <= 0.09, `保研率应在 2.5%–9%，实际 ${(baoyanRate * 100).toFixed(1)}%`);
+});
+
+test('隐藏结局六边形战士存在可达路径（种子 56）', () => {
+  const moves = 'RLRLLRLLRRLLRRLRLRRLLLLLLRLRRRRLLLRRRLRL';
+  const g = Game.create(content, { rng: mulberry32(56) });
+  for (const dir of moves) g.resolve(dir);
+  assert.strictEqual(g.state.over, true);
+  assert.strictEqual(g.state.ending, 'e_hexagon');
+  assert.ok(Object.values(g.state.stats).every(v => v >= 70));
 });

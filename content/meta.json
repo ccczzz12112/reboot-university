@@ -56,5 +56,19 @@
     }
   },
   "cardsPerSemester": 5,
-  "totalSemesters": 8
+  "totalSemesters": 8,
+  "galleryCopy": {
+    "title": "结局图鉴",
+    "locked": "还没走到这个结局",
+    "hidden": "隐藏结局 · 达成后揭晓",
+    "detailLocked": "达成条件",
+    "firstUnlock": "首次解锁",
+    "achievedTimes": "达成",
+    "newUnlock": "新结局解锁"
+  },
+  "shareCopy": {
+    "footer": "左右滑卡 · 撑过 8 学期 · 你也来重开一次",
+    "progress": "结局图鉴",
+    "cta": "这次一定毕业"
+  }
 }

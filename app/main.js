@@ -11,6 +11,7 @@
     statRow: $('statRow'), semTrack: $('semTrack'), stage: $('stage'), card: $('card'),
     cardEmoji: $('cardEmoji'), cardWho: $('cardWho'), cardText: $('cardText'),
     preview: $('previewIcons'), stampL: $('stampLeft'), stampR: $('stampRight'),
+    cardFootEmoji: $('cardFootEmoji'), cardPage: $('cardPage'),
     btnL: $('btnLeft'), btnR: $('btnRight'), labelL: $('labelLeft'), labelR: $('labelRight'),
     iconsL: $('iconsLeft'), iconsR: $('iconsRight'), hint: $('hint'),
     endingCard: $('endingCard'), rarityTag: $('rarityTag'), endingEmoji: $('endingEmoji'),
@@ -58,7 +59,7 @@
   function buildStatRow() {
     el.statRow.innerHTML = statKeys().map(k => {
       const m = content.meta.stats[k];
-      return `<div class="stat-bar" data-stat="${k}"><span class="stat-icon">${m.icon}</span><span class="stat-name">${m.name}</span><div class="stat-track"><div class="stat-fill"></div></div></div>`;
+      return `<div class="stat-bar" data-stat="${k}"><div class="stat-head"><span class="stat-icon">${m.icon}</span><span class="stat-val">50</span></div><span class="stat-name">${m.name}</span><div class="stat-track"><div class="stat-fill"></div></div></div>`;
     }).join('');
   }
 
@@ -67,6 +68,7 @@
       const bar = el.statRow.querySelector(`[data-stat="${k}"]`);
       const v = game.state.stats[k];
       bar.querySelector('.stat-fill').style.width = v + '%';
+      bar.querySelector('.stat-val').textContent = v;
       bar.classList.toggle('danger', v <= 20 && v > 0);
       if (deltas && deltas[k]) {
         bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump');
@@ -93,6 +95,14 @@
     return Object.keys(choice.fx).map(k => content.meta.stats[k].icon).join('');
   }
 
+  function fitCard() {
+    requestAnimationFrame(() => {
+      const target = Math.max(320, Math.min(el.stage.clientHeight - 8, 470));
+      el.card.style.height = target + 'px';
+      el.stage.style.setProperty('--card-h', target + 'px');
+    });
+  }
+
   function renderCard(card) {
     swipe.reset();
     el.cardEmoji.textContent = card.emoji;
@@ -107,8 +117,11 @@
     el.stampL.style.opacity = 0;
     el.stampR.style.opacity = 0;
     el.preview.classList.remove('show');
+    el.cardFootEmoji.textContent = card.emoji;
+    el.cardPage.textContent = `第 ${game.state.cardIndex + 1} / ${content.meta.cardsPerSemester} 页`;
     el.card.classList.remove('enter'); void el.card.offsetWidth; el.card.classList.add('enter');
     renderSemTrack();
+    fitCard();
   }
 
   function startRun() {
@@ -169,7 +182,8 @@
   function showEnding(id) {
     const e = endingById(id);
     const rec = Store.saveUnlock(id);
-    if (rec.count === 1) setTimeout(() => { Sfx.play('unlock'); toast(`新结局解锁：${e.name}`); }, 900);
+    const copy = content.meta.galleryCopy || {};
+    if (rec.count === 1) setTimeout(() => { Sfx.play('unlock'); toast(`${copy.newUnlock || '新结局解锁'}：${e.name}`); }, 900);
     el.endingCard.className = 'ending-card rarity-' + e.rarity;
     el.rarityTag.textContent = e.rarity;
     el.endingEmoji.textContent = e.emoji;
@@ -183,7 +197,7 @@
     el.endingMeta.textContent = e.type === 'fail'
       ? `卒于 第 ${game.state.semester} 学期 · ${semName} · 共滑 ${game.state.swipes} 张`
       : `撑过 8 个学期 · 共滑 ${game.state.swipes} 张卡`;
-    el.endingProgress.textContent = `结局图鉴 已解锁 ${unlockedCount()}/${content.endings.length}`;
+    el.endingProgress.textContent = `${copy.title || '结局图鉴'} · ${copy.unlocked || '已解锁'} ${unlockedCount()}/${content.endings.length}`;
     show(el.ending);
     locked = false;
     if (e.type === 'fail') { Sfx.play('lose'); Fx.grayRain(); }
@@ -279,11 +293,12 @@
 
   function showGalleryDetail(id) {
     const e = endingById(id), rec = gallery()[id];
+    const copy = content.meta.galleryCopy || {};
     el.galleryDetail.classList.remove('hidden');
     el.galleryDetail.innerHTML = rec
       ? `<h3>${e.emoji} ${e.name} <span style="color:var(--gpa)">${e.rarity}</span></h3>${e.desc}
-         <div class="g-date">首次解锁 ${new Date(rec.firstAt).toLocaleDateString('zh-CN')} · 达成 ${rec.count} 次</div>`
-      : `<h3>🔒 未解锁</h3>达成条件：${e.hint}`;
+         <div class="g-date">${copy.firstUnlock || '首次解锁'} ${new Date(rec.firstAt).toLocaleDateString('zh-CN')} · ${copy.achievedTimes || '达成'} ${rec.count} 次</div>`
+      : `<h3>🔒 ${copy.locked || '未解锁'}</h3>${copy.detailLocked || '达成条件'}：${e.hint}`;
   }
 
   function openGallery() { renderGallery(); el.gallery.classList.remove('hidden'); Sfx.play('click'); }
@@ -336,6 +351,7 @@
       if (e.key === 'ArrowRight') commit('R');
     });
     document.addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
+    window.addEventListener('resize', () => { if (game && !game.state.over) fitCard(); });
     el.sound.textContent = prefs.muted ? '🔇' : '🔊';
     Sfx.setMuted(prefs.muted);
   }
