@@ -4,6 +4,8 @@
 
 **在线试玩：<https://ccczzz12112.github.io/reboot-university/>**（GitHub Pages，手机竖屏打开最佳）
 
+![玩法演示](docs/images/demo.gif)
+
 - 一局 8 学期 × 5 张 = 40 次选择，≤ 5 分钟；打开 10 秒内即可开滑
 - 100 张卡按学期分池 + 11 张连锁卡，12 个结局（含隐藏 SSR「六边形战士」）
 - 任一属性归零立即出结局；8 学期通关按阈值结算
