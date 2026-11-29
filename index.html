@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14102b">
+<title>重开大学 · Swipe 卡牌生存</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<link rel="stylesheet" href="app/base.css">
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="app">
+  <!-- 标题页 -->
+  <section class="screen-title" id="screenTitle">
+    <div class="float-cards" aria-hidden="true"><i>📚</i><i>💇</i><i>💰</i><i>😌</i><i>🎓</i><i>🛵</i></div>
+    <h1 class="logo">重开<span>大学</span></h1>
+    <p class="tagline">左右滑卡做选择 · 撑过 8 个学期活到毕业</p>
+    <ul class="legend" id="legend"></ul>
+    <button class="btn-primary" id="btnStart">重 开</button>
+    <button class="btn-ghost" id="btnGalleryTitle">结局图鉴 <b id="galleryCountTitle">0/12</b></button>
+    <p class="runs" id="runsLabel"></p>
+  </section>
+
+  <!-- 对局页 -->
+  <section class="screen-game hidden" id="screenGame">
+    <header class="hud">
+      <button class="hud-btn" id="btnRestart" title="重开一局" aria-label="重开一局">↻</button>
+      <div class="sem-label" id="semLabel">大一 · 上</div>
+      <div class="hud-right">
+        <button class="hud-btn" id="btnGalleryGame" title="结局图鉴" aria-label="结局图鉴">📔</button>
+        <button class="hud-btn" id="btnSound" title="音效开关" aria-label="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <div class="stat-row" id="statRow"></div>
+    <div class="semester-track" id="semTrack"></div>
+
+    <div class="card-stage" id="stage">
+      <div class="card back b2" aria-hidden="true"></div>
+      <div class="card back b1" aria-hidden="true"></div>
+      <div class="card" id="card">
+        <div class="card-tape" aria-hidden="true"></div>
+        <div class="card-who"><span class="card-emoji" id="cardEmoji">🧮</span><span id="cardWho">高数老师</span></div>
+        <p class="card-text" id="cardText"></p>
+        <div class="preview-icons" id="previewIcons"></div>
+        <div class="stamp stamp-left" id="stampLeft"></div>
+        <div class="stamp stamp-right" id="stampRight"></div>
+      </div>
+    </div>
+
+    <div class="choice-row">
+      <button class="choice-btn left" id="btnLeft"><span class="choice-label" id="labelLeft"></span><span class="choice-icons" id="iconsLeft"></span></button>
+      <button class="choice-btn right" id="btnRight"><span class="choice-label" id="labelRight"></span><span class="choice-icons" id="iconsRight"></span></button>
+    </div>
+    <p class="hint" id="hint">← 左右滑动卡片做选择 →</p>
+  </section>
+
+  <!-- 结算页 -->
+  <section class="screen-ending hidden" id="screenEnding">
+    <div class="ending-card" id="endingCard">
+      <div class="rarity-tag" id="rarityTag">R</div>
+      <div class="ending-emoji" id="endingEmoji">🎓</div>
+      <h2 class="ending-name" id="endingName"></h2>
+      <p class="ending-flavor" id="endingFlavor"></p>
+      <div class="ending-stats" id="endingStats"></div>
+      <p class="ending-meta" id="endingMeta"></p>
+      <p class="ending-progress" id="endingProgress"></p>
+    </div>
+    <div class="ending-actions">
+      <button class="btn-primary" id="btnAgain">再重开一次</button>
+      <button class="btn-ghost" id="btnSave">保存结局卡</button>
+      <button class="btn-ghost" id="btnGalleryEnd">结局图鉴</button>
+    </div>
+    <canvas id="shareCanvas" class="hidden" width="750" height="1050"></canvas>
+  </section>
+</div>
+
+<!-- 图鉴 -->
+<div class="overlay-gallery hidden" id="gallery">
+  <div class="gallery-panel">
+    <header class="gallery-head">
+      <h2>结局图鉴 <b id="galleryCount">0/12</b></h2>
+      <button class="hud-btn" id="btnGalleryClose" aria-label="关闭">✕</button>
+    </header>
+    <div class="gallery-grid" id="galleryGrid"></div>
+    <div class="gallery-detail hidden" id="galleryDetail"></div>
+  </div>
+</div>
+
+<!-- 重开确认 -->
+<div class="overlay-confirm hidden" id="confirm">
+  <div class="confirm-panel">
+    <p>放弃这一局，重新投胎？</p>
+    <div class="confirm-actions">
+      <button class="btn-ghost" id="btnConfirmNo">继续读</button>
+      <button class="btn-primary" id="btnConfirmYes">重开</button>
+    </div>
+  </div>
+</div>
+
+<!-- 学期过场 -->
+<div class="semester-splash hidden" id="splash">
+  <div class="splash-inner">
+    <div class="splash-sem" id="splashSem">第 2 学期</div>
+    <div class="splash-name" id="splashName">大一 · 下</div>
+    <p class="splash-tip" id="splashTip"></p>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="engine/deck.js"></script>
+<script src="engine/stats.js"></script>
+<script src="engine/endings.js"></script>
+<script src="engine/storage.js"></script>
+<script src="engine/game.js"></script>
+<script src="app/audio.js"></script>
+<script src="app/particles.js"></script>
+<script src="app/gesture.js"></script>
+<script src="app/main.js"></script>
+</body>
+</html>

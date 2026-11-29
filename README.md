@@ -28,10 +28,19 @@
 - [x] 仓库分工结构 + 接口契约（docs/DIVISION.md）
 - [x] 内容初稿：100 张卡 + 12 结局（content/，待两人筛选打磨）
 - [x] JSON Schema 与填写示例（docs/schema/）
-- [ ] A：引擎 + 手势 + 存档 + 单元测试
+- [x] A：引擎 + 手势 + 存档 + 单元测试（第一版可玩，浏览器实测通过）
 - [ ] B：主题视觉 + 结局卡 Canvas + 文案打磨
 - [ ] 共同：Day1 15:00 互相对玩 1 小时调数值平衡
 - [ ] A：Qoder Sites 上线 + 真机回归
+
+## 本地运行
+
+```bash
+node server.mjs                      # → http://localhost:8123（内容走 fetch，勿双击 index.html）
+node --test tests/engine.test.js     # 9 项单测 + 500 局随机策略平衡模拟
+```
+
+操作：拖拽滑卡 / 底部按钮 / 键盘 ←→；顶栏 ↻ 重开、📔 图鉴、🔊 静音。
 
 ## 验收标准（上线底线）
 
