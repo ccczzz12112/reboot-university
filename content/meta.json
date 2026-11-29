@@ -59,6 +59,7 @@
   "totalSemesters": 8,
   "galleryCopy": {
     "title": "结局图鉴",
+    "unlocked": "已解锁",
     "locked": "还没走到这个结局",
     "hidden": "隐藏结局 · 达成后揭晓",
     "detailLocked": "达成条件",

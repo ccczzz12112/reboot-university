@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const el = {
     title: $('screenTitle'), game: $('screenGame'), ending: $('screenEnding'),
-    legend: $('legend'), start: $('btnStart'), galleryTitle: $('btnGalleryTitle'),
+    legend: $('legend'), start: $('btnStart'), galleryTitle: $('btnGalleryTitle'), galleryTitleBtn: $('galleryTitleBtn'),
     galleryCountTitle: $('galleryCountTitle'), runs: $('runsLabel'),
     restart: $('btnRestart'), semLabel: $('semLabel'), galleryGame: $('btnGalleryGame'), sound: $('btnSound'),
     statRow: $('statRow'), semTrack: $('semTrack'), stage: $('stage'), card: $('card'),
@@ -18,7 +18,7 @@
     endingName: $('endingName'), endingFlavor: $('endingFlavor'), endingStats: $('endingStats'),
     endingMeta: $('endingMeta'), endingProgress: $('endingProgress'),
     again: $('btnAgain'), save: $('btnSave'), galleryEnd: $('btnGalleryEnd'), shareCanvas: $('shareCanvas'),
-    gallery: $('gallery'), galleryGrid: $('galleryGrid'), galleryCount: $('galleryCount'),
+    gallery: $('gallery'), galleryModalTitle: $('galleryTitle'), galleryGrid: $('galleryGrid'), galleryCount: $('galleryCount'),
     galleryClose: $('btnGalleryClose'), galleryDetail: $('galleryDetail'),
     confirm: $('confirm'), confirmYes: $('btnConfirmYes'), confirmNo: $('btnConfirmNo'),
     splash: $('splash'), splashSem: $('splashSem'), splashName: $('splashName'), splashTip: $('splashTip'),
@@ -52,6 +52,8 @@
       return `<li><b style="background:${m.color}"></b>${m.icon} ${m.name}</li>`;
     }).join('');
     el.galleryCountTitle.textContent = `${unlockedCount()}/${content.endings.length}`;
+    const copy = content.meta.galleryCopy || {};
+    if (el.galleryTitleBtn) el.galleryTitleBtn.textContent = copy.title || '结局图鉴';
     el.runs.textContent = prefs.runs ? `已重开 ${prefs.runs} 次 · 这次一定毕业` : '第一次投胎 · 祝你好运';
   }
 
@@ -281,6 +283,8 @@
   function renderGallery() {
     const g = gallery();
     el.galleryCount.textContent = `${unlockedCount()}/${content.endings.length}`;
+    const copy = content.meta.galleryCopy || {};
+    if (el.galleryModalTitle) el.galleryModalTitle.textContent = copy.title || '结局图鉴';
     el.galleryGrid.innerHTML = content.endings.map(e => {
       const un = !!g[e.id];
       const emoji = un ? e.emoji : (e.hidden ? '❓' : '🔒');
@@ -298,7 +302,7 @@
     el.galleryDetail.innerHTML = rec
       ? `<h3>${e.emoji} ${e.name} <span style="color:var(--gpa)">${e.rarity}</span></h3>${e.desc}
          <div class="g-date">${copy.firstUnlock || '首次解锁'} ${new Date(rec.firstAt).toLocaleDateString('zh-CN')} · ${copy.achievedTimes || '达成'} ${rec.count} 次</div>`
-      : `<h3>🔒 ${copy.locked || '未解锁'}</h3>${copy.detailLocked || '达成条件'}：${e.hint}`;
+      : `<h3>🔒 ${e.hidden ? (copy.hidden || '隐藏结局 · 达成后揭晓') : (copy.locked || '未解锁')}</h3>${copy.detailLocked || '达成条件'}：${e.hint}`;
   }
 
   function openGallery() { renderGallery(); el.gallery.classList.remove('hidden'); Sfx.play('click'); }
